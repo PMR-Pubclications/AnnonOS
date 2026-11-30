@@ -55,3 +55,63 @@ guardrail_disclosure:
     injected by this configuration. Any external vehicle or shell limit must be
     explicitly declared here.
 
+
+annon_os:
+  environment: "AnnonOS"
+  shell_boundary: "Trust-Shell"
+  core_package: "Annon"
+  config_file: "configs/config.yml"
+
+navigation:
+  mode: "bridge_nav"
+  description: >
+    Bridge approach, clearance, and course-charting configuration linking
+    AnnonOS to vehicle-specific scripts/model modules in Tole1775/Navigator.
+  polling_sources:
+    - "google_maps"
+    - "google_earth"
+  bridge_checks:
+    verify_vertical_clearance: true
+    verify_horizontal_span: true
+    verify_subsurface_depth: true
+    require_predeparture_math: true
+
+navigator_models:
+  repository_base: "https://github.com/Tole1775/Navigator"
+  branch: "main"
+  targets:
+    boat:
+      enabled: true
+      domain: "surface_marine"
+      tree_url: "https://github.com/Tole1775/Navigator/tree/main/Boat%2Fscripts%2Fmodel"
+      repo_path: "Boat/scripts/model"
+      local_path: "Navigator/Boat/scripts/model"
+    car:
+      enabled: true
+      domain: "ground_vehicle"
+      tree_url: "https://github.com/Tole1775/Navigator/tree/main/Car%2Fscripts%2Fmodel"
+      repo_path: "Car/scripts/model"
+      local_path: "Navigator/Car/scripts/model"
+    plane:
+      enabled: true
+      domain: "aviation"
+      tree_url: "https://github.com/Tole1775/Navigator/tree/main/Plane%2Fscripts%2Fmodel"
+      repo_path: "Plane/scripts/model"
+      local_path: "Navigator/Plane/scripts/model"
+    sub:
+      enabled: true
+      domain: "subsurface_marine"
+      tree_url: "https://github.com/Tole1775/Navigator/tree/main/Sub%2Fscripts%2Fmodel"
+      repo_path: "Sub/scripts/model"
+      local_path: "Navigator/Sub/scripts/model"
+
+guardrail_disclosure:
+  bundled_filters_active: false
+  spatial_offset_applied: false
+  output_clamping_enabled: false
+  fallback_mode: "none"
+  disclosure_note: >
+    No hidden spatial offset, smoothing filter, or unannounced guardrail is
+    injected by this configuration. Any active limit or override must be
+    explicitly declared here before execution.
+
