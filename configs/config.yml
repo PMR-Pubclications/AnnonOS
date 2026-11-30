@@ -26,3 +26,32 @@ logging:
   level: "INFO"
   format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
   save_to_file: true
+
+annon_os:
+  environment: "AnnonOS"
+  shell_boundary: "Trust-Shell"
+  core_package: "Annon"
+
+modules:
+  navigator_car:
+    enabled: true
+    repository_url: "https://github.com/Tole1775/Navigator"
+    branch: "main"
+    subpath: "Car"
+    # Update local_path to match where Car is mounted or synced on your machine/environment
+    local_path: "Navigator/Car"
+    vehicle_type: "car"
+    polling_sources:
+      - "google_maps"
+      - "google_earth"
+
+guardrail_disclosure:
+  bundled_filters_active: false
+  spatial_offset_applied: false
+  output_clamping_enabled: false
+  fallback_mode: "none"
+  disclosure_note: >
+    No hidden spatial offset, smoothing filter, or unannounced guardrail is
+    injected by this configuration. Any external vehicle or shell limit must be
+    explicitly declared here.
+
