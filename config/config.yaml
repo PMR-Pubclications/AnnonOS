@@ -1,0 +1,14 @@
+navigation:
+  crs: "WGS84"
+  poll_interval_sec: 15
+  earth_elevation_source: "google_earth_elevation"
+  maps_route_source: "google_maps_directions"
+  # Explicit disclosure: set any active guardrail or bound here so callers see it.
+  # Zero hidden offsets are applied by default.
+  guardrails:
+    bundled_filters_active: false
+    max_step_clamp_enabled: false
+    fallback_mode: "none"
+    disclosure_note: >
+      No spatial offset or smoothing filter is injected by this navigation module.
+      If an external wrapper or vehicle controller enforces bounds, disclose them here.
