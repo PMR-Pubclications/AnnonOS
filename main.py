@@ -106,3 +106,80 @@ class AnnonOSKernel:
 if __name__ == "__main__":
     kernel = AnnonOSKernel()
     kernel.boot_sequence()
+
+
+import json
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import List, Tuple
+
+from scripts.models.architecture import CourseLeg, Waypoint, chart_course
+
+
+def poll_google_maps_route(origin: str, destination: str, api_key: str) -> dict:
+    """Poll Google Maps Directions API for raw route geometry and step data."""
+    query = urllib.parse.urlencode(
+        {
+            "origin": origin,
+            "destination": destination,
+            "key": api_key,
+        }
+    )
+    url = f"https://maps.googleapis.com/maps/api/directions/json?{query}"
+    with urllib.request.urlopen(url, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def poll_google_earth_elevation(coords: List[Tuple[float, float]], api_key: str) -> dict:
+    """Poll Google Earth / Maps Elevation service for raw terrain altitude (meters)."""
+    locations = "|".join(f"{lat},{lon}" for lat, lon in coords)
+    query = urllib.parse.urlencode({"locations": locations, "key": api_key})
+    url = f"https://maps.googleapis.com/maps/api/elevation/json?{query}"
+    with urllib.request.urlopen(url, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def save_predeparture_report(legs: List[CourseLeg], output_path: Path) -> None:
+    """Write a pre-departure course manifest including guardrail disclosures."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = [
+        {
+            "leg": leg.index,
+            "from": leg.from_label,
+            "to": leg.to_label,
+            "distance_m": round(leg.distance_m, 4),
+            "initial_bearing_deg": round(leg.initial_bearing_deg, 6),
+            "delta_alt_m": round(leg.delta_alt_m, 4),
+            "polled_sources": leg.polled_sources,
+            "guardrail_disclosures": leg.guardrail_disclosures,
+        }
+        for leg in legs
+    ]
+    output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    # Example pre-departure waypoint check; replace with live polled coordinates/API key.
+    sample_wps = [
+        Waypoint(lat_deg=45.6280, lon_deg=-122.6680, alt_m=35.0, label="Start"),
+        Waypoint(lat_deg=45.6350, lon_deg=-122.6550, alt_m=42.0, label="Checkpoint-1"),
+    ]
+    disclosure = {
+        "bundled_filters_active": False,
+        "max_step_clamp_enabled": False,
+        "fallback_mode": "none",
+    }
+    course = chart_course(
+        waypoints=sample_wps,
+        polled_sources=["google_maps_directions", "google_earth_elevation"],
+        guardrail_config=disclosure,
+    )
+    save_predeparture_report(course, Path("logs/results/reports/predeparture_course.json"))
+    print("GUARDRAIL DISCLOSURE:", json.dumps(disclosure))
+    for leg in course:
+        print(
+            f"Leg {leg.index}: {leg.from_label} -> {leg.to_label} | "
+            f"dist={leg.distance_m:.2f} m | bearing={leg.initial_bearing_deg:.2f} deg | "
+            f"d_alt={leg.delta_alt_m:.2f} m"
+        )
