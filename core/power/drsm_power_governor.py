@@ -50,7 +50,7 @@ class DRSMPowerGovernor:
 
         return {"temperature_c": temp_c, "battery_pct": battery_pct}
 
-    def evaluate_and_apply_governor(() -> str:
+    def evaluate_and_apply_governor(self) -> str:
         """
         Evaluates hardware metrics and applies thermal/power scaling profiles.
         Profiles:

@@ -51,7 +51,7 @@ class RoleBasedFramebufferSplash:
             logger.error(f"Failed writing frame to {self.fb_device}: {e}")
             return False
 
-    def play_role_animation((self) -> None:
+    def play_role_animation(self) -> None:
         """Plays a dedicated boot sequence matching the specific user persona."""
         role = self.get_assigned_device_role()
         
